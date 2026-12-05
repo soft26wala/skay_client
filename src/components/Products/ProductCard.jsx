@@ -132,12 +132,21 @@ const ProductCard = ({ product }) => {
             </div>
 
             {/* PRICE & STOCK */}
-            <div className="flex items-baseline justify-between pt-2">
-              <span
-                className="text-lg sm:text-xl font-serif font-black text-slate-950 dark:text-amber-300 tracking-tight"
-              >
-                {formatPrice(product.price)}
-              </span>
+            <div className="flex items-baseline justify-between gap-2 pt-2">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span
+                  className="text-lg sm:text-xl font-serif font-black text-slate-950 dark:text-amber-300 tracking-tight"
+                >
+                  {formatPrice(product.price)}
+                </span>
+                {product.mrp !== null &&
+                  product.mrp !== undefined &&
+                  Number(product.mrp) > Number(product.price) && (
+                    <span className="text-xs sm:text-sm font-semibold text-slate-400 dark:text-slate-500 line-through">
+                      {formatPrice(product.mrp)}
+                    </span>
+                  )}
+              </div>
 
               <span
                 className={`text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg border ${

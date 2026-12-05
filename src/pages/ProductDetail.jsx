@@ -312,14 +312,33 @@ const ProductDetail = () => {
             </div>
 
             {/* Price & Stock Status */}
-            <div className="flex items-center justify-between p-5 sm:p-6 rounded-2xl bg-white/95 dark:bg-secondary/60 border-2 border-amber-500/25 shadow-sm">
+            <div className="flex items-center justify-between gap-4 p-5 sm:p-6 rounded-2xl bg-white/95 dark:bg-secondary/60 border-2 border-amber-500/25 shadow-sm">
               <div>
                 <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1">
                   Price
                 </span>
-                <span className="text-3xl sm:text-4xl font-serif font-black text-slate-900 dark:text-amber-300 tracking-tight">
-                  {formatPrice(product.price)}
-                </span>
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <span className="text-3xl sm:text-4xl font-serif font-black text-slate-900 dark:text-amber-300 tracking-tight">
+                    {formatPrice(product.price)}
+                  </span>
+                  {product.mrp !== null &&
+                    product.mrp !== undefined &&
+                    Number(product.mrp) > Number(product.price) && (
+                      <>
+                        <span className="text-lg sm:text-xl font-semibold text-slate-400 dark:text-slate-500 line-through">
+                          {formatPrice(product.mrp)}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 text-xs font-black uppercase tracking-wider border border-emerald-300/70">
+                          {Math.round(
+                            ((Number(product.mrp) - Number(product.price)) /
+                              Number(product.mrp)) *
+                              100
+                          )}
+                          % OFF
+                        </span>
+                      </>
+                    )}
+                </div>
               </div>
 
               <span
