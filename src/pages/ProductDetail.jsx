@@ -14,10 +14,13 @@ import {
   ArrowRight,
   Clock,
   RotateCcw,
+  Box,
+  Image as ImageIcon,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import ReviewsContainer from "../components/Products/ReviewsContainer";
 import HowToUseSection from "../components/Products/HowToUseSection";
+import Product3DViewer from "../components/Products/Product3DViewer";
 import { addToCart } from "../store/slices/cartSlice";
 import { toggleCart } from "../store/slices/popupSlice";
 import { fetchProductDetails } from "../store/slices/productSlice";
@@ -34,6 +37,7 @@ const ProductDetail = () => {
   const { loading, productReviews } = useSelector((state) => state.product);
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [viewMode, setViewMode] = useState("photos"); // "photos" | "3d"
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -43,6 +47,8 @@ const ProductDetail = () => {
   }, [dispatch, id]);
 
   useEffect(() => {
+    setViewMode("photos");
+    setSelectedImage(0);
     window.scrollTo({
       top: 0,
       left: 0,
@@ -144,21 +150,31 @@ const ProductDetail = () => {
 
         {/* Product Overview: Grid 2 Columns */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-20">
-          {/* LEFT: BESPOKE IMAGE GALLERY (Col 1 to 7) */}
+          {/* LEFT: BESPOKE IMAGE GALLERY & 3D VIEW (Col 1 to 7) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="glass-panel p-6 sm:p-10 rounded-3xl border border-champagne/25 shadow-2xl relative overflow-hidden bg-secondary/30 flex items-center justify-center min-h-[420px] sm:min-h-[500px]">
-              <img
-                src={
-                  product.images?.[selectedImage]?.url ||
-                  product.images?.[0]?.url ||
-                  "/avatar-holder.avif"
-                }
-                alt={product.name}
-                className="w-full h-auto max-h-[440px] object-contain transition-all duration-700 hover:scale-105"
-              />
+              {product.model_3d_url && viewMode === "3d" ? (
+                <div className="w-full pt-8 sm:pt-4">
+                  <Product3DViewer
+                    url={product.model_3d_url}
+                    productName={product.name}
+                    poster={product.images?.[0]?.url || "/avatar-holder.avif"}
+                  />
+                </div>
+              ) : (
+                <img
+                  src={
+                    product.images?.[selectedImage]?.url ||
+                    product.images?.[0]?.url ||
+                    "/avatar-holder.avif"
+                  }
+                  alt={product.name}
+                  className="w-full h-auto max-h-[440px] object-contain transition-all duration-700 hover:scale-105"
+                />
+              )}
 
               {/* Badges on image */}
-              <div className="absolute top-6 left-6 flex flex-col gap-2">
+              <div className="absolute top-5 left-5 flex flex-col gap-2 z-20">
                 {isNew && (
                   <span className="px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black uppercase tracking-wider shadow-md">
                     New Arrival
@@ -170,17 +186,67 @@ const ProductDetail = () => {
                   </span>
                 )}
               </div>
+
+              {/* Photos / 3D View Toggle */}
+              {product.model_3d_url && (
+                <div className="absolute top-5 right-5 z-20 flex items-center p-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-amber-300/70 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("photos")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all ${
+                      viewMode === "photos"
+                        ? "bg-amber-500 text-slate-950 shadow-sm"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-950"
+                    }`}
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>Photos</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("3d")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all ${
+                      viewMode === "3d"
+                        ? "bg-slate-900 text-amber-300 dark:bg-amber-500 dark:text-slate-950 shadow-sm"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-950"
+                    }`}
+                  >
+                    <Box className="w-3.5 h-3.5" />
+                    <span>3D View</span>
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* Thumbnail Navigation Strip */}
-            {product.images && product.images.length > 1 && (
+            {/* Thumbnail Navigation Strip + 3D View Tile */}
+            {((product.images && product.images.length > 1) || product.model_3d_url) && (
               <div className="flex items-center space-x-4 overflow-x-auto pb-2 scrollbar-hide">
-                {product.images.map((image, index) => (
+                {product.model_3d_url && (
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("3d")}
+                    className={`relative w-20 h-20 rounded-xl overflow-hidden p-1.5 transition-all flex-shrink-0 flex flex-col items-center justify-center gap-1 bg-slate-900 text-amber-300 ${
+                      viewMode === "3d"
+                        ? "border-2 border-amber-400 shadow-lg scale-105"
+                        : "border border-slate-700 opacity-85 hover:opacity-100"
+                    }`}
+                  >
+                    <Box className="w-6 h-6" />
+                    <span className="text-[10px] font-black uppercase tracking-wider">
+                      3D View
+                    </span>
+                  </button>
+                )}
+                {product.images?.map((image, index) => (
                   <button
                     key={index}
-                    onClick={() => setSelectedImage(index)}
+                    type="button"
+                    onClick={() => {
+                      setViewMode("photos");
+                      setSelectedImage(index);
+                    }}
                     className={`relative w-20 h-20 rounded-xl overflow-hidden p-1.5 transition-all flex-shrink-0 ${
-                      selectedImage === index
+                      viewMode === "photos" && selectedImage === index
                         ? "border-2 border-champagne shadow-lg scale-105"
                         : "border border-border/60 opacity-60 hover:opacity-100"
                     }`}

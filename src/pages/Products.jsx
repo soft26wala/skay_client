@@ -112,7 +112,7 @@ const Products = () => {
   const totalPages = Math.ceil((totalProducts || 1) / 10);
 
   return (
-    <div className="min-h-screen pt-28 pb-20 bg-background text-foreground">
+    <div className="min-h-screen pt-40 pb-20 bg-background text-foreground">
       <div className="container mx-auto px-4 max-w-7xl">
         {/* Page Title & Breadcrumb */}
         <div className="mb-10 pb-6 border-b border-border/40 flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -121,7 +121,7 @@ const Products = () => {
               <Sparkles className="w-3 h-3 text-champagne" />
               <span>{isBestSellers ? "Customer Favorites" : "Household Essentials"}</span>
             </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-3xl mt-3 sm:text-4xl md:text-5xl font-serif font-black text-slate-900 dark:text-white tracking-tight">
               {isBestSellers ? "Best Selling Products" : selectedCategory || "All Products"}
             </h1>
             <p className="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300 mt-1.5">
@@ -154,9 +154,8 @@ const Products = () => {
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-10">
           {/* SIDEBAR FILTERS (Left) */}
           <aside
-            className={`lg:block ${
-              isMobileFilterOpen ? "block" : "hidden"
-            } w-full lg:w-72 flex-shrink-0 space-y-6`}
+            className={`lg:block ${isMobileFilterOpen ? "block" : "hidden"
+              } w-full lg:w-72 flex-shrink-0 space-y-6`}
           >
             <div className="glass-panel p-6 border-2 border-slate-200/80 dark:border-border/60 shadow-xl space-y-8 sticky top-28 bg-white/95 dark:bg-card/90">
               <div className="flex items-center justify-between pb-4 border-b border-border/60">
@@ -206,11 +205,10 @@ const Products = () => {
                       setSelectedCategory("");
                       if (filterParam === "best-sellers") setSelectedRating(0);
                     }}
-                    className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                      !selectedCategory && !isBestSellers
-                        ? "gradient-primary text-black font-black shadow-sm"
-                        : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
-                    }`}
+                    className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all ${!selectedCategory && !isBestSellers
+                      ? "gradient-primary text-black font-black shadow-sm"
+                      : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
+                      }`}
                   >
                     All Categories
                   </button>
@@ -219,11 +217,10 @@ const Products = () => {
                       setSelectedCategory("Best Sellers");
                       setSelectedRating(4);
                     }}
-                    className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-between ${
-                      isBestSellers
-                        ? "gradient-primary text-black font-black shadow-sm"
-                        : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
-                    }`}
+                    className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-between ${isBestSellers
+                      ? "gradient-primary text-black font-black shadow-sm"
+                      : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
+                      }`}
                   >
                     <span>⭐ Best Sellers</span>
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-200 text-amber-950 border border-amber-400">
@@ -237,11 +234,10 @@ const Products = () => {
                         setSelectedCategory(category.name);
                         if (filterParam === "best-sellers") setSelectedRating(0);
                       }}
-                      className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                        selectedCategory === category.name && !isBestSellers
-                          ? "gradient-primary text-black font-black shadow-sm"
-                          : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
-                      }`}
+                      className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all ${selectedCategory === category.name && !isBestSellers
+                        ? "gradient-primary text-black font-black shadow-sm"
+                        : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
+                        }`}
                     >
                       {category.name}
                     </button>
@@ -263,11 +259,10 @@ const Products = () => {
                     <button
                       key={status.id}
                       onClick={() => setAvailability(status.id)}
-                      className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                        availability === status.id
-                          ? "gradient-primary text-black font-black shadow-sm"
-                          : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
-                      }`}
+                      className={`w-full px-3 py-2 text-left rounded-lg text-xs sm:text-sm font-bold transition-all ${availability === status.id
+                        ? "gradient-primary text-black font-black shadow-sm"
+                        : "text-slate-800 dark:text-slate-200 hover:text-slate-950 hover:bg-secondary/80"
+                        }`}
                     >
                       {status.label}
                     </button>
@@ -287,21 +282,19 @@ const Products = () => {
                       onClick={() =>
                         setSelectedRating(selectedRating === rating ? 0 : rating)
                       }
-                      className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs sm:text-sm transition-all ${
-                        selectedRating === rating
-                          ? "bg-amber-100/80 border-2 border-amber-400 text-amber-950 font-black shadow-xs"
-                          : "hover:bg-secondary/60 text-slate-800 dark:text-slate-200 font-bold"
-                      }`}
+                      className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs sm:text-sm transition-all ${selectedRating === rating
+                        ? "bg-amber-100/80 border-2 border-amber-400 text-amber-950 font-black shadow-xs"
+                        : "hover:bg-secondary/60 text-slate-800 dark:text-slate-200 font-bold"
+                        }`}
                     >
                       <div className="flex items-center space-x-1">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
-                            className={`w-4 h-4 ${
-                              i < rating
-                                ? "text-amber-500 fill-amber-400 drop-shadow-xs"
-                                : "text-amber-300 fill-amber-50/50 stroke-[1.5]"
-                            }`}
+                            className={`w-4 h-4 ${i < rating
+                              ? "text-amber-500 fill-amber-400 drop-shadow-xs"
+                              : "text-amber-300 fill-amber-50/50 stroke-[1.5]"
+                              }`}
                           />
                         ))}
                       </div>

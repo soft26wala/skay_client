@@ -10,10 +10,6 @@ import {
   Sparkles,
   CreditCard,
   Truck,
-  User,
-  Phone,
-  Mail,
-  KeyRound,
   ArrowRight,
   Clock,
 } from "lucide-react";
@@ -24,7 +20,7 @@ import {
   updateCartQuantity,
   clearCart,
 } from "../store/slices/cartSlice";
-import { login, register } from "../store/slices/authSlice";
+import GoogleSignInButton from "../components/Common/GoogleSignInButton";
 import { axiosInstance } from "../lib/axios";
 import { toast } from "react-toastify";
 
@@ -45,30 +41,19 @@ const canadianProvinces = [
 ];
 
 const Payment = () => {
-  const { authUser, isLoggingIn, isSigningUp } = useSelector(
-    (state) => state.auth
-  );
+  const { authUser } = useSelector((state) => state.auth);
   const { cart } = useSelector((state) => state.cart);
   const navigateTo = useNavigate();
   const dispatch = useDispatch();
 
   // Checkout Steps: 1 = Shipping, 2 = Payment Selection
   const [currentStep, setCurrentStep] = useState(1);
-  const [authMode, setAuthMode] = useState("signin"); // "signin" | "signup"
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     if (document.documentElement) document.documentElement.scrollTop = 0;
     if (document.body) document.body.scrollTop = 0;
   }, [currentStep]);
-
-  // Checkout Auth form state
-  const [authForm, setAuthForm] = useState({
-    name: "",
-    email: "",
-    number: "",
-    password: "",
-  });
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("cod"); // "cod" | "online"
@@ -83,6 +68,16 @@ const Payment = () => {
     zipCode: "",
     country: "Canada",
   });
+
+  useEffect(() => {
+    if (authUser) {
+      setShippingDetails((prev) => ({
+        ...prev,
+        fullName: prev.fullName || authUser.name || "",
+        phone: prev.phone || authUser.number || "",
+      }));
+    }
+  }, [authUser]);
 
   // Calculate cart financials
   const total = cart.reduce(
@@ -115,46 +110,6 @@ const Payment = () => {
       dispatch(removeFromCart(id));
     } else {
       dispatch(updateCartQuantity({ id, quantity }));
-    }
-  };
-
-  // Handle direct checkout authentication
-  const handleCheckoutAuth = async (e) => {
-    e.preventDefault();
-    if (authMode === "signin") {
-      if (!authForm.number || !authForm.password) {
-        toast.error("Please enter both phone number and password.");
-        return;
-      }
-      const data = new FormData();
-      data.append("number", authForm.number);
-      data.append("password", authForm.password);
-      const res = await dispatch(login(data));
-      if (res.meta.requestStatus === "fulfilled") {
-        setShippingDetails((prev) => ({
-          ...prev,
-          fullName: res.payload?.name || prev.fullName,
-          phone: res.payload?.number || authForm.number,
-        }));
-      }
-    } else {
-      if (!authForm.name || !authForm.email || !authForm.number || !authForm.password) {
-        toast.error("Please fill in all registration fields.");
-        return;
-      }
-      const data = new FormData();
-      data.append("name", authForm.name);
-      data.append("email", authForm.email);
-      data.append("number", authForm.number);
-      data.append("password", authForm.password);
-      const res = await dispatch(register(data));
-      if (res.meta.requestStatus === "fulfilled") {
-        setShippingDetails((prev) => ({
-          ...prev,
-          fullName: authForm.name,
-          phone: authForm.number,
-        }));
-      }
     }
   };
 
@@ -421,159 +376,40 @@ const Payment = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* MAIN CHECKOUT COLUMN (Col 1 to 7) */}
           <div className="lg:col-span-7 space-y-8">
-            {/* 1. UNAUTHENTICATED CLIENT VIEW: INLINE LUXURY AUTHENTICATION PANEL */}
+            {/* 1. UNAUTHENTICATED CLIENT VIEW: GOOGLE-ONLY EXPRESS ORDER LOGIN (NO FORM) */}
             {!authUser ? (
               <div className="glass-panel p-8 sm:p-10 border border-champagne/30 shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-48 h-48 bg-champagne/10 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="mb-8">
-                  <span className="luxury-pill mb-3">Client Identification</span>
+                <div className="mb-8 text-center sm:text-left">
+                  <span className="luxury-pill mb-3">Quick Order Checkout</span>
                   <h2 className="text-2xl sm:text-3xl font-serif font-bold text-foreground mt-2 mb-2">
-                    {authMode === "signin"
-                      ? "Welcome Back to Skay Products"
-                      : "Create Your Luxury Account"}
+                    Continue with Google to Place Order
                   </h2>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Authenticate to preserve your shopping progress, apply privileges,
-                    and complete this transaction seamlessly.
+                    Sign in instantly with your Google account — no lengthy forms required. Proceed directly to delivery &amp; payment.
                   </p>
                 </div>
 
-                {/* Animated Mode Tabs */}
-                <div className="flex rounded-xl bg-secondary/80 p-1 mb-8 border border-border/50">
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode("signin")}
-                    className={`flex-1 py-2.5 rounded-lg text-xs font-semibold tracking-wider uppercase transition-all ${
-                      authMode === "signin"
-                        ? "gradient-primary text-black shadow-md"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    Client Sign In
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode("signup")}
-                    className={`flex-1 py-2.5 rounded-lg text-xs font-semibold tracking-wider uppercase transition-all ${
-                      authMode === "signup"
-                        ? "gradient-primary text-black shadow-md"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    New Registration
-                  </button>
+                <div className="space-y-4">
+                  <GoogleSignInButton
+                    label="Continue with Google"
+                    closePopup={false}
+                    onSuccess={(user) => {
+                      setShippingDetails((prev) => ({
+                        ...prev,
+                        fullName: user?.name || prev.fullName,
+                        phone: user?.number || prev.phone,
+                      }));
+                    }}
+                    className="py-4 text-base shadow-lg hover:border-amber-500"
+                  />
                 </div>
-
-                {/* Auth Form */}
-                <form onSubmit={handleCheckoutAuth} className="space-y-5">
-                  {authMode === "signup" && (
-                    <>
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800 dark:text-slate-200 mb-1.5">
-                          Full Name *
-                        </label>
-                        <div className="relative">
-                          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-champagne/70" />
-                          <input
-                            type="text"
-                            required
-                            placeholder="Lady / Lord Harrington"
-                            value={authForm.name}
-                            onChange={(e) =>
-                              setAuthForm({ ...authForm, name: e.target.value })
-                            }
-                            className="w-full pl-10 pr-4 py-3 bg-white dark:bg-secondary/70 border-2 border-slate-300 dark:border-border/60 rounded-xl text-sm font-semibold text-slate-900 dark:text-foreground placeholder:text-slate-400 focus:outline-none focus:border-amber-600 transition-colors"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800 dark:text-slate-200 mb-1.5">
-                          Email Address *
-                        </label>
-                        <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-champagne/70" />
-                          <input
-                            type="email"
-                            required
-                            placeholder="client@luxury-domain.com"
-                            value={authForm.email}
-                            onChange={(e) =>
-                              setAuthForm({ ...authForm, email: e.target.value })
-                            }
-                            className="w-full pl-10 pr-4 py-3 bg-white dark:bg-secondary/70 border-2 border-slate-300 dark:border-border/60 rounded-xl text-sm font-semibold text-slate-900 dark:text-foreground placeholder:text-slate-400 focus:outline-none focus:border-amber-600 transition-colors"
-                          />
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800 dark:text-slate-200 mb-1.5">
-                      Phone Number * (Primary Account ID)
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-champagne/70" />
-                      <input
-                        type="tel"
-                        required
-                        placeholder="e.g. 9876543210"
-                        value={authForm.number}
-                        onChange={(e) =>
-                          setAuthForm({ ...authForm, number: e.target.value })
-                        }
-                        className="w-full pl-10 pr-4 py-3 bg-white dark:bg-secondary/70 border-2 border-slate-300 dark:border-border/60 rounded-xl text-sm font-semibold text-slate-900 dark:text-foreground placeholder:text-slate-400 focus:outline-none focus:border-amber-600 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold tracking-wide uppercase text-slate-800 dark:text-slate-200 mb-1.5">
-                      Password *
-                    </label>
-                    <div className="relative">
-                      <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-700 dark:text-champagne/70" />
-                      <input
-                        type="password"
-                        required
-                        placeholder="••••••••••••"
-                        value={authForm.password}
-                        onChange={(e) =>
-                          setAuthForm({ ...authForm, password: e.target.value })
-                        }
-                        className="w-full pl-10 pr-4 py-3 bg-white dark:bg-secondary/70 border-2 border-slate-300 dark:border-border/60 rounded-xl text-sm font-semibold text-slate-900 dark:text-foreground placeholder:text-slate-400 focus:outline-none focus:border-amber-600 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isLoggingIn || isSigningUp}
-                    className="w-full py-4 mt-2 gradient-primary text-black font-extrabold text-sm tracking-wider uppercase rounded-xl hover:glow-on-hover animate-smooth flex items-center justify-center space-x-2 disabled:opacity-60 shadow-lg"
-                  >
-                    {isLoggingIn || isSigningUp ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        <span>Verifying Client Credentials...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>
-                          {authMode === "signin"
-                            ? "Sign In & Proceed to Delivery"
-                            : "Register & Continue Checkout"}
-                        </span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </form>
 
                 <div className="mt-6 pt-6 border-t border-border/40 text-center">
                   <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-champagne" />
-                    <span>Your credentials are encrypted directly through the official backend API.</span>
+                    <span>Instant encrypted authentication via Google OAuth.</span>
                   </p>
                 </div>
               </div>

@@ -53,9 +53,18 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="fixed left-0 w-full top-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border/60 transition-all duration-300">
+    <nav
+      style={{
+        background: "rgba(255, 255, 255, 0.2)",
+        boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+        backdropFilter: "blur(5px)",
+        WebkitBackdropFilter: "blur(5px)",
+        border: "1px solid rgba(255, 255, 255, 0.3)",
+      }}
+      className="fixed left-0 w-full top-0 z-50 transition-all duration-300"
+    >
       {/* Top Friendly Announcement Bar */}
-      <div className="bg-amber-50/90 dark:bg-amber-950/40 py-2 px-3 sm:px-4 text-center border-b border-amber-200/60 dark:border-amber-900/40">
+      <div className="bg-amber-50/35 dark:bg-amber-950/30 py-2 px-3 sm:px-4 text-center border-b border-white/30 dark:border-amber-900/40">
         <p className="text-[11px] sm:text-sm tracking-wider uppercase text-slate-900 dark:text-slate-100 font-bold flex items-center justify-center gap-1.5 sm:gap-2">
           <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 animate-pulse shrink-0" />
           <span>{announcement}</span>
@@ -87,8 +96,8 @@ const Navbar = () => {
                     key={link.name}
                     to={link.path}
                     className={`text-xs xl:text-sm font-bold tracking-wider uppercase transition-all relative py-1 whitespace-nowrap flex items-center gap-1 ${isActive
-                        ? "text-amber-800 dark:text-amber-300 font-extrabold"
-                        : "text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white"
+                      ? "text-amber-800 dark:text-amber-300 font-extrabold"
+                      : "text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white"
                       }`}
                   >
                     <span>{link.name}</span>

@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
-import { toggleAuthPopup } from "./popupSlice";
+import { toggleAuthPopup, closeAuthPopup } from "./popupSlice";
 
 export const register = createAsyncThunk(
   "auth/register",
@@ -37,6 +37,32 @@ export const login = createAsyncThunk("auth/login", async (data, thunkAPI) => {
     return thunkAPI.rejectWithValue(error.response?.data?.message);
   }
 });
+
+export const googleLogin = createAsyncThunk(
+  "auth/googleLogin",
+  async ({ credential, access_token, closePopup = true }, thunkAPI) => {
+    try {
+      const res = await axiosInstance.post("/auth/google", {
+        credential,
+        access_token,
+      });
+      if (res.data.token) {
+        localStorage.setItem("client_token", res.data.token);
+        localStorage.setItem("token", res.data.token);
+      }
+      toast.success(res.data.message || "Signed in with Google!");
+      if (closePopup) {
+        thunkAPI.dispatch(closeAuthPopup());
+      }
+      return res.data.user;
+    } catch (error) {
+      const message =
+        error.response?.data?.message || "Google authentication failed.";
+      toast.error(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
 
 export const getUser = createAsyncThunk("auth/getUser", async (_, thunkAPI) => {
   try {
@@ -168,6 +194,16 @@ const authSlice = createSlice({
         state.authUser = action.payload;
       })
       .addCase(login.rejected, (state) => {
+        state.isLoggingIn = false;
+      })
+      .addCase(googleLogin.pending, (state) => {
+        state.isLoggingIn = true;
+      })
+      .addCase(googleLogin.fulfilled, (state, action) => {
+        state.isLoggingIn = false;
+        state.authUser = action.payload;
+      })
+      .addCase(googleLogin.rejected, (state) => {
         state.isLoggingIn = false;
       })
       .addCase(getUser.pending, (state) => {

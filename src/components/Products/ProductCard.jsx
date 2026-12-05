@@ -1,4 +1,4 @@
-import { Star, ShoppingBag, ArrowRight } from "lucide-react";
+import { Star, ShoppingBag, ArrowRight, Box } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../store/slices/cartSlice";
@@ -65,6 +65,14 @@ const ProductCard = ({ product }) => {
                 </span>
               )}
             </div>
+
+            {/* 3D VIEW BADGE */}
+            {product.model_3d_url && (
+              <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/90 text-amber-300 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider shadow-md">
+                <Box className="w-3 h-3" />
+                <span>3D View</span>
+              </span>
+            )}
 
             {/* QUICK ADD TO CART ICON BUTTON */}
             <button

@@ -9,6 +9,7 @@ import {
   register,
   resetPassword,
 } from "../../store/slices/authSlice";
+import GoogleSignInButton from "../Common/GoogleSignInButton";
 
 const LoginModal = () => {
   const dispatch = useDispatch();
@@ -159,6 +160,27 @@ const LoginModal = () => {
             >
               New Client
             </button>
+          </div>
+        )}
+
+        {/* GOOGLE SIGN IN OPTION */}
+        {["signin", "signup"].includes(mode) && (
+          <div className="mb-5">
+            <GoogleSignInButton
+              label={
+                mode === "signup"
+                  ? "Sign up quickly with Google"
+                  : "Continue with Google"
+              }
+              closePopup={true}
+            />
+            <div className="relative flex items-center justify-center my-4">
+              <div className="w-full border-t border-slate-300 dark:border-border/60" />
+              <span className="px-3 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-muted-foreground bg-white/80 dark:bg-card rounded-full">
+                OR
+              </span>
+              <div className="w-full border-t border-slate-300 dark:border-border/60" />
+            </div>
           </div>
         )}
 
